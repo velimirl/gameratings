@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Game Ratings</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="app">
+    <header class="app-header">
+      <h1>Game Ratings</h1>
+      <p class="subtitle">A simple personal tracker for the games you have played.</p>
+    </header>
+
+    <section class="toolbar" aria-label="Game collection controls">
+      <div class="toolbar-group toolbar-actions">
+        <button type="button" id="add-game" class="button button-primary" aria-label="Add Game"><span class="button-label">Add Game</span></button>
+        <button type="button" id="import-json" class="button">Import JSON</button>
+        <button type="button" id="export-json" class="button">Export JSON</button>
+        <input type="file" id="import-file" accept=".json,application/json" class="visually-hidden">
+      </div>
+
+      <div class="toolbar-group toolbar-filters">
+        <label class="field-inline">
+          <span>Search</span>
+          <input type="search" id="search" placeholder="Search by game name" autocomplete="off">
+        </label>
+
+        <label class="field-inline">
+          <span>Sort</span>
+          <select id="sort">
+            <option value="recent-desc" selected>Recently added (newest first)</option>
+            <option value="recent-asc">Recently added (oldest first)</option>
+            <option value="rating-desc">User rating (highest first)</option>
+            <option value="rating-asc">User rating (lowest first)</option>
+            <option value="year-desc">Release year (newest first)</option>
+            <option value="year-asc">Release year (oldest first)</option>
+          </select>
+        </label>
+
+        <label class="field-inline">
+          <span>Per page</span>
+          <select id="page-size">
+            <option value="25" selected>25</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <p id="export-note" class="export-note" hidden></p>
+
+    <section class="stats" aria-label="Rating statistics">
+      <div class="stats-grid">
+        <div class="stat">
+          <span id="stat-total" class="stat-number">0</span>
+          <span class="stat-label">Total games</span>
+        </div>
+        <div class="stat">
+          <span id="stat-average" class="stat-number stat-rating">N/A</span>
+          <span class="stat-label">Average rating</span>
+        </div>
+        <div class="stat">
+          <span id="stat-unrated" class="stat-number">0</span>
+          <span class="stat-label">Unrated</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="table-wrap" aria-label="Saved games">
+      <table role="table">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">Name</th>
+            <th scope="col" class="col-narrow" role="columnheader">Year</th>
+            <th scope="col" class="col-narrow" role="columnheader">Rating</th>
+            <th scope="col" class="col-date" role="columnheader">Date Added</th>
+            <th scope="col" class="col-info" role="columnheader"><span class="visually-hidden">Info</span></th>
+          </tr>
+        </thead>
+        <tbody id="games-body" role="rowgroup"></tbody>
+      </table>
+    </section>
+
+    <nav class="pagination" aria-label="Pagination">
+      <button type="button" id="prev-page" class="button button-small">Previous</button>
+      <div class="pagination-info">
+        <span id="page-indicator" class="page-indicator">Page 1 of 1</span>
+        <span id="range-info" class="range-info">Showing 0–0 of 0 games</span>
+      </div>
+      <button type="button" id="next-page" class="button button-small">Next</button>
+    </nav>
+  </main>
+
+  <dialog id="game-dialog" class="dialog">
+    <form id="game-form" novalidate>
+      <h2 id="dialog-title">Add Game</h2>
+
+      <div class="dialog-fields">
+        <label class="field">
+          <span>Name</span>
+          <input type="text" id="game-name" maxlength="200" required autocomplete="off">
+        </label>
+
+        <label class="field">
+          <span>Release Year</span>
+          <input type="number" id="game-year" min="1800" max="2100" step="1" required inputmode="numeric">
+        </label>
+
+        <div class="field">
+          <span>Rating</span>
+          <div class="rating-control">
+            <div id="star-rating" class="star-rating">
+              <div id="stars" class="stars" aria-hidden="true"></div>
+            </div>
+            <span id="rating-value" class="rating-value-text">N/A</span>
+          </div>
+        </div>
+      </div>
+
+      <input type="hidden" id="game-id">
+
+      <div class="dialog-actions">
+        <button type="button" id="cancel-game" class="button">Cancel</button>
+        <button type="submit" class="button button-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="info-dialog" class="dialog info-dialog" aria-labelledby="info-title">
+    <div class="dialog-heading">
+      <h2 id="info-title">Game Info</h2>
+      <button type="button" id="close-info-icon" class="icon-close" aria-label="Close game info">&times;</button>
+    </div>
+
+    <dl class="info-list">
+      <div>
+        <dt>Name</dt>
+        <dd id="info-name"></dd>
+      </div>
+      <div>
+        <dt>Release Year</dt>
+        <dd id="info-year"></dd>
+      </div>
+      <div>
+        <dt>Rating</dt>
+        <dd id="info-rating"></dd>
+      </div>
+      <div>
+        <dt>Date Added</dt>
+        <dd id="info-date"></dd>
+      </div>
+    </dl>
+
+    <div class="dialog-actions">
+      <button type="button" id="edit-from-info" class="button button-primary">Edit</button>
+      <button type="button" id="delete-from-info" class="button button-danger">Delete</button>
+      <button type="button" id="close-info" class="button">Close</button>
+    </div>
+  </dialog>
+
+  <dialog id="delete-dialog" class="dialog" aria-labelledby="delete-title">
+    <h2 id="delete-title">Delete Game</h2>
+    <p>
+      Type <strong>Delete</strong> to permanently delete
+      <strong id="delete-game-name"></strong>.
+    </p>
+
+    <label class="field">
+      <span>Confirmation</span>
+      <input type="text" id="delete-confirm-input" placeholder="Delete" autocomplete="off" spellcheck="false">
+    </label>
+    <p class="hint">Case-sensitive. Enter the word exactly as shown.</p>
+
+    <div class="dialog-actions">
+      <button type="button" id="cancel-delete" class="button">Cancel</button>
+      <button type="button" id="confirm-delete" class="button button-danger" disabled>Delete</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
