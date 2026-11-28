@@ -3,6 +3,7 @@
 
   const STORAGE_KEY = "gameRatings.v1";
   const PENDING_KEY = "gameRatings.pendingChanges.v1";
+  const SORT_KEY = "gameRatings.sort.v1";
   const VALID_RATINGS = new Set(
     Array.from({ length: 19 }, function (_, index) {
       return (index + 2) / 2;
@@ -414,8 +415,12 @@
     let games = state.games;
 
     if (query) {
+      const isYearQuery = /^\d{4}$/.test(query);
       games = games.filter(function (game) {
-        return game.name.toLocaleLowerCase().includes(query);
+        return (
+          game.name.toLocaleLowerCase().includes(query) ||
+          (isYearQuery && String(game.releaseYear) === query)
+        );
       });
     } else {
       games = games.slice();
@@ -769,7 +774,7 @@
   }
 
   function exportJson() {
-    const fileName = "gameratings-" + getLocalDateString() + ".json";
+    const fileName = "GameRatings-" + getLocalDateTimeString().replace(":", "-") + ".json";
     const json = JSON.stringify(state.games, null, 2);
     const blob = new Blob([json], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -969,6 +974,11 @@
 
     elements.sort.addEventListener("change", function () {
       state.sort = elements.sort.value;
+      try {
+        localStorage.setItem(SORT_KEY, state.sort);
+      } catch (error) {
+        // The sort still works for this session even if storage is unavailable.
+      }
       resetToFirstPageAndRender();
     });
 
@@ -1015,6 +1025,21 @@
     const stored = loadFromStorage();
     state.pendingChanges = stored === null ? 0 : loadPendingChanges();
     renderExportNote();
+
+    try {
+      const savedSort = localStorage.getItem(SORT_KEY);
+      if (
+        savedSort !== null &&
+        Array.from(elements.sort.options).some(function (option) {
+          return option.value === savedSort;
+        })
+      ) {
+        state.sort = savedSort;
+        elements.sort.value = savedSort;
+      }
+    } catch (error) {
+      // Keep the default sort if storage is unavailable.
+    }
 
     state.games = stored === null ? [] : stored;
 
