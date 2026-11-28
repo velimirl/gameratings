@@ -844,6 +844,16 @@
   }
 
   function bindEvents() {
+    window.addEventListener("beforeunload", function (event) {
+      if (state.pendingChanges === 0) {
+        return;
+      }
+
+      // Browsers show their own generic message; the returnValue is for legacy support.
+      event.preventDefault();
+      event.returnValue = "";
+    });
+
     enableBackdropClose(elements.dialog);
     enableBackdropClose(elements.infoDialog);
     enableBackdropClose(elements.deleteDialog);
