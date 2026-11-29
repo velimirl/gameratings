@@ -32,8 +32,11 @@
     tableBody: document.getElementById("games-body"),
     prevPage: document.getElementById("prev-page"),
     nextPage: document.getElementById("next-page"),
-    pageIndicator: document.getElementById("page-indicator"),
     rangeInfo: document.getElementById("range-info"),
+    pageNumbers: document.getElementById("page-numbers"),
+    prevPageTop: document.getElementById("prev-page-top"),
+    nextPageTop: document.getElementById("next-page-top"),
+    pageNumbersTop: document.getElementById("page-numbers-top"),
     dialog: document.getElementById("game-dialog"),
     form: document.getElementById("game-form"),
     dialogTitle: document.getElementById("dialog-title"),
@@ -568,10 +571,66 @@
     const start = total === 0 ? 0 : (state.currentPage - 1) * state.pageSize + 1;
     const end = Math.min(state.currentPage * state.pageSize, total);
 
-    elements.prevPage.disabled = state.currentPage <= 1;
-    elements.nextPage.disabled = state.currentPage >= totalPages;
-    elements.pageIndicator.textContent = "Page " + state.currentPage + " of " + totalPages;
+    elements.prevPage.hidden = state.currentPage <= 1;
+    elements.nextPage.hidden = state.currentPage >= totalPages;
+    elements.prevPageTop.hidden = elements.prevPage.hidden;
+    elements.nextPageTop.hidden = elements.nextPage.hidden;
     elements.rangeInfo.textContent = "Showing " + start + "–" + end + " of " + total + " games";
+
+    const pages = new Set([
+      1,
+      2,
+      totalPages - 1,
+      totalPages,
+      state.currentPage - 1,
+      state.currentPage,
+      state.currentPage + 1
+    ]);
+    const sortedPages = Array.from(pages)
+      .filter(function (page) {
+        return page >= 1 && page <= totalPages;
+      })
+      .sort(function (a, b) {
+        return a - b;
+      });
+
+    const hasRightGap = sortedPages.some(function (page, index) {
+      return index > 0 && page > state.currentPage && page - sortedPages[index - 1] > 1;
+    });
+
+    function createPageButtons() {
+      const fragment = document.createDocumentFragment();
+      sortedPages.forEach(function (page, index) {
+        if (
+          index > 0 &&
+          page - sortedPages[index - 1] > 1 &&
+          (page > state.currentPage || !hasRightGap)
+        ) {
+          const ellipsis = document.createElement("button");
+          ellipsis.type = "button";
+          ellipsis.className = "page-ellipsis";
+          ellipsis.dataset.action = "jump";
+          ellipsis.textContent = "…";
+          ellipsis.setAttribute("aria-label", "Go to a specific page");
+          fragment.appendChild(ellipsis);
+        }
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "button button-small page-number";
+        button.dataset.page = String(page);
+        button.textContent = String(page);
+        button.setAttribute("aria-label", "Page " + page);
+        if (page === state.currentPage) {
+          button.setAttribute("aria-current", "page");
+        }
+        fragment.appendChild(button);
+      });
+      return fragment;
+    }
+
+    elements.pageNumbers.replaceChildren(createPageButtons());
+    elements.pageNumbersTop.replaceChildren(createPageButtons());
   }
 
   function renderStats() {
@@ -602,6 +661,21 @@
   function draw() {
     renderTable();
     renderPagination();
+  }
+
+  function scrollToTop() {
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
+  function goToPage(page) {
+    const totalPages = Math.max(1, Math.ceil(state.visibleGames.length / state.pageSize));
+    if (!Number.isInteger(page) || page < 1 || page > totalPages || page === state.currentPage) {
+      return;
+    }
+
+    state.currentPage = page;
+    draw();
+    scrollToTop();
   }
 
   function refresh() {
@@ -682,6 +756,30 @@
     elements.deleteConfirmInput.focus();
   }
 
+  function openPageJump(button) {
+    const form = document.createElement("form");
+    form.className = "page-jump-form";
+    form.noValidate = true;
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "page-jump-input";
+    input.inputMode = "numeric";
+    input.autocomplete = "off";
+    input.pattern = "[0-9]*";
+    input.setAttribute("aria-label", "Go to page");
+    form.appendChild(input);
+
+    const submit = document.createElement("button");
+    submit.type = "submit";
+    submit.className = "visually-hidden";
+    submit.textContent = "Go";
+    form.appendChild(submit);
+
+    button.replaceWith(form);
+    input.focus();
+  }
+
   function findGame(id) {
     return state.games.find(function (game) {
       return game.id === id;
@@ -751,6 +849,32 @@
     if (saved) {
       setMessage(successMessage);
     }
+  }
+
+  function handlePageJumpSubmit(event) {
+    if (!(event.target instanceof HTMLFormElement) || !event.target.classList.contains("page-jump-form")) {
+      return;
+    }
+    event.preventDefault();
+
+    const input = event.target.querySelector(".page-jump-input");
+    if (!input) {
+      return;
+    }
+
+    const totalPages = Math.max(1, Math.ceil(state.visibleGames.length / state.pageSize));
+    const page = Number(input.value);
+    if (!Number.isInteger(page) || page < 1 || page > totalPages) {
+      input.focus();
+      return;
+    }
+
+    if (page === state.currentPage) {
+      renderPagination();
+      return;
+    }
+
+    goToPage(page);
   }
 
   function deleteGame(id) {
@@ -926,6 +1050,19 @@
     });
 
     elements.form.addEventListener("submit", handleFormSubmit);
+    [elements.pageNumbers, elements.pageNumbersTop].forEach(function (container) {
+      container.addEventListener("submit", handlePageJumpSubmit);
+      container.addEventListener("keydown", function (event) {
+        if (
+          event.key === "Escape" &&
+          event.target instanceof HTMLInputElement &&
+          event.target.classList.contains("page-jump-input")
+        ) {
+          event.preventDefault();
+          renderPagination();
+        }
+      });
+    });
     elements.nameInput.addEventListener("input", function () {
       elements.nameInput.setCustomValidity("");
     });
@@ -987,19 +1124,36 @@
       resetToFirstPageAndRender();
     });
 
-    elements.prevPage.addEventListener("click", function () {
-      if (state.currentPage > 1) {
-        state.currentPage -= 1;
-        draw();
-      }
+    [elements.prevPage, elements.prevPageTop].forEach(function (button) {
+      button.addEventListener("click", function () {
+        goToPage(state.currentPage - 1);
+      });
     });
 
-    elements.nextPage.addEventListener("click", function () {
-      const totalPages = Math.max(1, Math.ceil(state.visibleGames.length / state.pageSize));
-      if (state.currentPage < totalPages) {
-        state.currentPage += 1;
-        draw();
-      }
+    [elements.nextPage, elements.nextPageTop].forEach(function (button) {
+      button.addEventListener("click", function () {
+        goToPage(state.currentPage + 1);
+      });
+    });
+
+    [elements.pageNumbers, elements.pageNumbersTop].forEach(function (container) {
+      container.addEventListener("click", function (event) {
+        if (!(event.target instanceof Element)) {
+          return;
+        }
+
+        const button = event.target.closest("button[data-action], button[data-page]");
+        if (!button) {
+          return;
+        }
+
+        if (button.dataset.action === "jump") {
+          openPageJump(button);
+          return;
+        }
+
+        goToPage(Number(button.dataset.page));
+      });
     });
 
     elements.exportButton.addEventListener("click", exportJson);

@@ -55,22 +55,35 @@
     <p id="status" class="status" role="status" aria-live="polite"></p>
     <p id="export-note" class="export-note" hidden></p>
 
-    <section class="stats" aria-label="Rating statistics">
-      <div class="stats-grid">
-        <div class="stat">
-          <span id="stat-total" class="stat-number">0</span>
-          <span class="stat-label">Total games</span>
+    <div class="stats-row">
+      <section class="stats" aria-label="Rating statistics">
+        <div class="stats-grid">
+          <div class="stat">
+            <span id="stat-total" class="stat-number">0</span>
+            <span class="stat-label">Total games</span>
+          </div>
+          <div class="stat">
+            <span id="stat-average" class="stat-number stat-rating">N/A</span>
+            <span class="stat-label">Average rating</span>
+          </div>
+          <div class="stat">
+            <span id="stat-unrated" class="stat-number">0</span>
+            <span class="stat-label">Unrated</span>
+          </div>
         </div>
-        <div class="stat">
-          <span id="stat-average" class="stat-number stat-rating">N/A</span>
-          <span class="stat-label">Average rating</span>
+      </section>
+
+      <div class="top-controls">
+        <div class="pagination-info">
+          <span id="range-info" class="range-info">Showing 0–0 of 0 games</span>
         </div>
-        <div class="stat">
-          <span id="stat-unrated" class="stat-number">0</span>
-          <span class="stat-label">Unrated</span>
-        </div>
+        <nav class="pagination pagination-top" aria-label="Pagination top">
+          <button type="button" id="prev-page-top" class="button button-small">Previous</button>
+          <div id="page-numbers-top" class="page-numbers"></div>
+          <button type="button" id="next-page-top" class="button button-small">Next</button>
+        </nav>
       </div>
-    </section>
+    </div>
 
     <section class="table-wrap" aria-label="Saved games">
       <table role="table">
@@ -89,10 +102,7 @@
 
     <nav class="pagination" aria-label="Pagination">
       <button type="button" id="prev-page" class="button button-small">Previous</button>
-      <div class="pagination-info">
-        <span id="page-indicator" class="page-indicator">Page 1 of 1</span>
-        <span id="range-info" class="range-info">Showing 0–0 of 0 games</span>
-      </div>
+      <div id="page-numbers" class="page-numbers"></div>
       <button type="button" id="next-page" class="button button-small">Next</button>
     </nav>
   </main>
