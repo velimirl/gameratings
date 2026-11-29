@@ -454,10 +454,6 @@ tbody tr:hover {
   display: none;
 }
 
-.pagination-top {
-  margin-top: 0;
-}
-
 .page-numbers {
   display: flex;
   flex-wrap: wrap;
@@ -500,7 +496,7 @@ tbody tr:hover {
 .page-jump-input {
   width: 56px;
   min-height: 36px;
-  padding: 8px 6px;
+  padding: 6px;
   color: var(--text);
   background: #0d0d0d;
   border: 1px solid var(--border);

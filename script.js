@@ -31,14 +31,10 @@
     statUnrated: document.getElementById("stat-unrated"),
     tableBody: document.getElementById("games-body"),
     paginationBottom: document.getElementById("pagination-bottom"),
-    paginationTopNav: document.getElementById("pagination-top-nav"),
     prevPage: document.getElementById("prev-page"),
     nextPage: document.getElementById("next-page"),
     rangeInfo: document.getElementById("range-info"),
     pageNumbers: document.getElementById("page-numbers"),
-    prevPageTop: document.getElementById("prev-page-top"),
-    nextPageTop: document.getElementById("next-page-top"),
-    pageNumbersTop: document.getElementById("page-numbers-top"),
     dialog: document.getElementById("game-dialog"),
     form: document.getElementById("game-form"),
     dialogTitle: document.getElementById("dialog-title"),
@@ -575,11 +571,8 @@
     const hideControls = totalPages <= 1;
 
     elements.paginationBottom.hidden = hideControls;
-    elements.paginationTopNav.hidden = hideControls;
     elements.prevPage.hidden = state.currentPage <= 1;
     elements.nextPage.hidden = state.currentPage >= totalPages;
-    elements.prevPageTop.hidden = elements.prevPage.hidden;
-    elements.nextPageTop.hidden = elements.nextPage.hidden;
     elements.rangeInfo.textContent = "Showing " + start + "–" + end + " of " + total + " games";
 
     const pages = new Set([
@@ -633,7 +626,6 @@
     }
 
     elements.pageNumbers.replaceChildren(createPageButtons());
-    elements.pageNumbersTop.replaceChildren(createPageButtons());
   }
 
   function renderStats() {
@@ -1053,18 +1045,16 @@
     });
 
     elements.form.addEventListener("submit", handleFormSubmit);
-    [elements.pageNumbers, elements.pageNumbersTop].forEach(function (container) {
-      container.addEventListener("submit", handlePageJumpSubmit);
-      container.addEventListener("keydown", function (event) {
-        if (
-          event.key === "Escape" &&
-          event.target instanceof HTMLInputElement &&
-          event.target.classList.contains("page-jump-input")
-        ) {
-          event.preventDefault();
-          renderPagination();
-        }
-      });
+    elements.pageNumbers.addEventListener("submit", handlePageJumpSubmit);
+    elements.pageNumbers.addEventListener("keydown", function (event) {
+      if (
+        event.key === "Escape" &&
+        event.target instanceof HTMLInputElement &&
+        event.target.classList.contains("page-jump-input")
+      ) {
+        event.preventDefault();
+        renderPagination();
+      }
     });
     elements.nameInput.addEventListener("input", function () {
       elements.nameInput.setCustomValidity("");
@@ -1127,36 +1117,30 @@
       resetToFirstPageAndRender();
     });
 
-    [elements.prevPage, elements.prevPageTop].forEach(function (button) {
-      button.addEventListener("click", function () {
-        goToPage(state.currentPage - 1);
-      });
+    elements.prevPage.addEventListener("click", function () {
+      goToPage(state.currentPage - 1);
     });
 
-    [elements.nextPage, elements.nextPageTop].forEach(function (button) {
-      button.addEventListener("click", function () {
-        goToPage(state.currentPage + 1);
-      });
+    elements.nextPage.addEventListener("click", function () {
+      goToPage(state.currentPage + 1);
     });
 
-    [elements.pageNumbers, elements.pageNumbersTop].forEach(function (container) {
-      container.addEventListener("click", function (event) {
-        if (!(event.target instanceof Element)) {
-          return;
-        }
+    elements.pageNumbers.addEventListener("click", function (event) {
+      if (!(event.target instanceof Element)) {
+        return;
+      }
 
-        const button = event.target.closest("button[data-action], button[data-page]");
-        if (!button) {
-          return;
-        }
+      const button = event.target.closest("button[data-action], button[data-page]");
+      if (!button) {
+        return;
+      }
 
-        if (button.dataset.action === "jump") {
-          openPageJump(button);
-          return;
-        }
+      if (button.dataset.action === "jump") {
+        openPageJump(button);
+        return;
+      }
 
-        goToPage(Number(button.dataset.page));
-      });
+      goToPage(Number(button.dataset.page));
     });
 
     elements.exportButton.addEventListener("click", exportJson);
