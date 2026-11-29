@@ -450,6 +450,10 @@ tbody tr:hover {
   margin-top: 16px;
 }
 
+.pagination[hidden] {
+  display: none;
+}
+
 .pagination-top {
   margin-top: 0;
 }

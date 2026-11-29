@@ -30,6 +30,8 @@
     statAverage: document.getElementById("stat-average"),
     statUnrated: document.getElementById("stat-unrated"),
     tableBody: document.getElementById("games-body"),
+    paginationBottom: document.getElementById("pagination-bottom"),
+    paginationTopNav: document.getElementById("pagination-top-nav"),
     prevPage: document.getElementById("prev-page"),
     nextPage: document.getElementById("next-page"),
     rangeInfo: document.getElementById("range-info"),
@@ -570,7 +572,10 @@
     const totalPages = Math.max(1, Math.ceil(total / state.pageSize));
     const start = total === 0 ? 0 : (state.currentPage - 1) * state.pageSize + 1;
     const end = Math.min(state.currentPage * state.pageSize, total);
+    const hideControls = totalPages <= 1;
 
+    elements.paginationBottom.hidden = hideControls;
+    elements.paginationTopNav.hidden = hideControls;
     elements.prevPage.hidden = state.currentPage <= 1;
     elements.nextPage.hidden = state.currentPage >= totalPages;
     elements.prevPageTop.hidden = elements.prevPage.hidden;
