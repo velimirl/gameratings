@@ -584,8 +584,6 @@
 
     const pages = new Set([
       1,
-      2,
-      totalPages - 1,
       totalPages,
       state.currentPage - 1,
       state.currentPage,
