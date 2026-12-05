@@ -306,6 +306,13 @@ input[type="search"]::-webkit-search-cancel-button {
   margin-top: 12px;
 }
 
+.stats-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: stretch;
+}
+
 .stats {
   display: inline-flex;
   max-width: 100%;
@@ -319,6 +326,10 @@ input[type="search"]::-webkit-search-cancel-button {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 56px;
+}
+
+.year-stats[hidden] {
+  display: none;
 }
 
 .stat {
@@ -878,6 +889,10 @@ tbody tr:hover {
     margin-top: 16px;
   }
 
+  .stats-cards {
+    display: block;
+  }
+
   .stats {
     display: block;
     width: 100%;
@@ -893,6 +908,10 @@ tbody tr:hover {
 
   .stat {
     align-items: center;
+  }
+
+  .year-stats {
+    margin-top: 16px;
   }
 
   .top-controls {

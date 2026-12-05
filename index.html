@@ -56,22 +56,41 @@
     <p id="export-note" class="export-note" hidden></p>
 
     <div class="stats-row">
-      <section class="stats" aria-label="Rating statistics">
-        <div class="stats-grid">
-          <div class="stat">
-            <span id="stat-total" class="stat-number">0</span>
-            <span class="stat-label">Total games</span>
+      <div class="stats-cards">
+        <section class="stats" aria-label="Rating statistics">
+          <div class="stats-grid">
+            <div class="stat">
+              <span id="stat-total" class="stat-number">0</span>
+              <span class="stat-label">Total games</span>
+            </div>
+            <div class="stat">
+              <span id="stat-average" class="stat-number stat-rating">N/A</span>
+              <span class="stat-label">Average rating</span>
+            </div>
+            <div class="stat">
+              <span id="stat-unrated" class="stat-number">0</span>
+              <span class="stat-label">Unrated</span>
+            </div>
           </div>
-          <div class="stat">
-            <span id="stat-average" class="stat-number stat-rating">N/A</span>
-            <span class="stat-label">Average rating</span>
+        </section>
+
+        <section id="year-stats" class="stats year-stats" aria-label="Year rating statistics" hidden>
+          <div class="stats-grid">
+            <div class="stat">
+              <span id="year-stat-total" class="stat-number">0</span>
+              <span id="year-stat-label" class="stat-label">Games of year</span>
+            </div>
+            <div class="stat">
+              <span id="year-stat-average" class="stat-number stat-rating">N/A</span>
+              <span class="stat-label">Average rating</span>
+            </div>
+            <div class="stat">
+              <span id="year-stat-unrated" class="stat-number">0</span>
+              <span class="stat-label">Unrated</span>
+            </div>
           </div>
-          <div class="stat">
-            <span id="stat-unrated" class="stat-number">0</span>
-            <span class="stat-label">Unrated</span>
-          </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
       <div class="top-controls">
         <div class="pagination-info">

@@ -29,6 +29,11 @@
     statTotal: document.getElementById("stat-total"),
     statAverage: document.getElementById("stat-average"),
     statUnrated: document.getElementById("stat-unrated"),
+    yearStats: document.getElementById("year-stats"),
+    yearStatTotal: document.getElementById("year-stat-total"),
+    yearStatAverage: document.getElementById("year-stat-average"),
+    yearStatUnrated: document.getElementById("year-stat-unrated"),
+    yearStatLabel: document.getElementById("year-stat-label"),
     tableBody: document.getElementById("games-body"),
     paginationBottom: document.getElementById("pagination-bottom"),
     prevPage: document.getElementById("prev-page"),
@@ -628,12 +633,12 @@
     elements.pageNumbers.replaceChildren(createPageButtons());
   }
 
-  function renderStats() {
+  function getStats(games) {
     let ratedCount = 0;
     let ratingSum = 0;
     let unratedCount = 0;
 
-    state.games.forEach(function (game) {
+    games.forEach(function (game) {
       if (game.rating === null) {
         unratedCount += 1;
       } else {
@@ -642,15 +647,45 @@
       }
     });
 
-    elements.statTotal.textContent = state.games.length.toLocaleString();
-    if (ratedCount === 0) {
-      elements.statAverage.textContent = "N/A";
-    } else {
-      const avg = ratingSum / ratedCount;
-      const formatted = avg.toFixed(2);
-      elements.statAverage.textContent = formatted.endsWith("0") ? avg.toFixed(1) : formatted;
+    return {
+      total: games.length,
+      average: ratedCount === 0 ? null : ratingSum / ratedCount,
+      unrated: unratedCount
+    };
+  }
+
+  function formatAverage(average) {
+    if (average === null) {
+      return "N/A";
     }
-    elements.statUnrated.textContent = unratedCount.toLocaleString();
+    const formatted = average.toFixed(2);
+    return formatted.endsWith("0") ? average.toFixed(1) : formatted;
+  }
+
+  function renderStats() {
+    const stats = getStats(state.games);
+    elements.statTotal.textContent = stats.total.toLocaleString();
+    elements.statAverage.textContent = formatAverage(stats.average);
+    elements.statUnrated.textContent = stats.unrated.toLocaleString();
+
+    const isYearQuery = /^\d{4}$/.test(state.query);
+    if (isYearQuery) {
+      const yearGames = state.games.filter(function (game) {
+        return String(game.releaseYear) === state.query;
+      });
+      if (yearGames.length > 0) {
+        const yearStats = getStats(yearGames);
+        elements.yearStatLabel.textContent = "Games of " + state.query;
+        elements.yearStatTotal.textContent = yearStats.total.toLocaleString();
+        elements.yearStatAverage.textContent = formatAverage(yearStats.average);
+        elements.yearStatUnrated.textContent = yearStats.unrated.toLocaleString();
+        elements.yearStats.hidden = false;
+      } else {
+        elements.yearStats.hidden = true;
+      }
+    } else {
+      elements.yearStats.hidden = true;
+    }
   }
 
   function draw() {
