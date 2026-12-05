@@ -7,12 +7,12 @@
   const VALID_RATINGS = new Set(
     Array.from({ length: 19 }, function (_, index) {
       return (index + 2) / 2;
-    })
+    }),
   );
 
   const collator = new Intl.Collator(undefined, {
     sensitivity: "base",
-    numeric: true
+    numeric: true,
   });
 
   const elements = {
@@ -80,7 +80,7 @@
     deleteGameName: document.getElementById("delete-game-name"),
     deleteConfirmInput: document.getElementById("delete-confirm-input"),
     cancelDelete: document.getElementById("cancel-delete"),
-    confirmDelete: document.getElementById("confirm-delete")
+    confirmDelete: document.getElementById("confirm-delete"),
   };
 
   const state = {
@@ -90,7 +90,7 @@
     pageSize: Number(elements.pageSize.value),
     currentPage: 1,
     visibleGames: [],
-    pendingChanges: 0
+    pendingChanges: 0,
   };
 
   let searchTimer = null;
@@ -104,7 +104,9 @@
   let toastHideTimer = null;
 
   function plural(count, singular, pluralForm) {
-    return count + " " + (count === 1 ? singular : pluralForm || singular + "s");
+    return (
+      count + " " + (count === 1 ? singular : pluralForm || singular + "s")
+    );
   }
 
   function setMessage(message, isError) {
@@ -135,7 +137,8 @@
 
   function renderExportNote() {
     if (state.pendingChanges > 0) {
-      elements.exportNote.textContent = "Unexported changes: " + state.pendingChanges;
+      elements.exportNote.textContent =
+        "Unexported changes: " + state.pendingChanges;
       elements.exportNote.hidden = false;
     } else {
       elements.exportNote.textContent = "";
@@ -189,11 +192,17 @@
     }
 
     const date = new Date(match[1] + "T00:00:00.000Z");
-    if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== match[1]) {
+    if (
+      Number.isNaN(date.getTime()) ||
+      date.toISOString().slice(0, 10) !== match[1]
+    ) {
       return false;
     }
 
-    if (match[2] !== undefined && (Number(match[2]) > 23 || Number(match[3]) > 59)) {
+    if (
+      match[2] !== undefined &&
+      (Number(match[2]) > 23 || Number(match[3]) > 59)
+    ) {
       return false;
     }
 
@@ -214,16 +223,33 @@
       throw new Error("Item " + (index + 1) + " needs a non-empty name.");
     }
 
-    if (!Number.isInteger(raw.releaseYear) || raw.releaseYear < 1800 || raw.releaseYear > 2100) {
-      throw new Error("Item " + (index + 1) + " needs a release year from 1800 to 2100.");
+    if (
+      !Number.isInteger(raw.releaseYear) ||
+      raw.releaseYear < 1952 ||
+      raw.releaseYear > 2100
+    ) {
+      throw new Error(
+        "Item " + (index + 1) + " needs a release year from 1952 to 2100.",
+      );
     }
 
-    if (raw.rating !== null && (typeof raw.rating !== "number" || !VALID_RATINGS.has(raw.rating))) {
-      throw new Error("Item " + (index + 1) + " has an invalid rating. Use null or 1–10 in 0.5 steps.");
+    if (
+      raw.rating !== null &&
+      (typeof raw.rating !== "number" || !VALID_RATINGS.has(raw.rating))
+    ) {
+      throw new Error(
+        "Item " +
+          (index + 1) +
+          " has an invalid rating. Use null or 1–10 in 0.5 steps.",
+      );
     }
 
     if (!isValidDateString(raw.dateAdded)) {
-      throw new Error("Item " + (index + 1) + " needs a dateAdded value in YYYY-MM-DD or YYYY-MM-DDTHH:mm format.");
+      throw new Error(
+        "Item " +
+          (index + 1) +
+          " needs a dateAdded value in YYYY-MM-DD or YYYY-MM-DDTHH:mm format.",
+      );
     }
 
     return {
@@ -231,7 +257,7 @@
       name: name,
       releaseYear: raw.releaseYear,
       rating: raw.rating,
-      dateAdded: raw.dateAdded
+      dateAdded: raw.dateAdded,
     };
   }
 
@@ -262,7 +288,10 @@
       }
       return validateCollection(JSON.parse(raw));
     } catch (error) {
-      setMessage("Saved browser data could not be read: " + error.message, true);
+      setMessage(
+        "Saved browser data could not be read: " + error.message,
+        true,
+      );
       return null;
     }
   }
@@ -272,7 +301,11 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state.games));
       return true;
     } catch (error) {
-      setMessage("Changes are in memory only; browser storage is unavailable: " + error.message, true);
+      setMessage(
+        "Changes are in memory only; browser storage is unavailable: " +
+          error.message,
+        true,
+      );
       return false;
     }
   }
@@ -300,9 +333,11 @@
   }
 
   function nextId() {
-    return state.games.reduce(function (max, game) {
-      return Math.max(max, game.id);
-    }, 0) + 1;
+    return (
+      state.games.reduce(function (max, game) {
+        return Math.max(max, game.id);
+      }, 0) + 1
+    );
   }
 
   function buildStars() {
@@ -342,7 +377,8 @@
         fillPercent = 50;
       }
 
-      star.querySelector(".star-fill").style.clipPath = "inset(0 " + (100 - fillPercent) + "% 0 0)";
+      star.querySelector(".star-fill").style.clipPath =
+        "inset(0 " + (100 - fillPercent) + "% 0 0)";
     });
   }
 
@@ -353,7 +389,9 @@
     elements.ratingValue.textContent = shown === null ? "N/A" : String(shown);
     elements.starRating.setAttribute(
       "aria-label",
-      selectedRating === null ? "No rating selected" : "Rating " + selectedRating + " out of 10"
+      selectedRating === null
+        ? "No rating selected"
+        : "Rating " + selectedRating + " out of 10",
     );
   }
 
@@ -547,7 +585,9 @@
     ratingValue.textContent = ratingText;
     row.appendChild(createCell("cell-rating", "Rating", ratingValue));
 
-    row.appendChild(createCell("cell-date", "Date added", formatDateAdded(game.dateAdded)));
+    row.appendChild(
+      createCell("cell-date", "Date added", formatDateAdded(game.dateAdded)),
+    );
 
     const infoCell = document.createElement("td");
     infoCell.className = "info-cell";
@@ -571,9 +611,10 @@
       cell.className = "empty-cell";
       cell.setAttribute("role", "cell");
       cell.colSpan = 5;
-      cell.textContent = state.games.length === 0
-        ? "No games saved yet. Add a game or import a JSON file to begin."
-        : "No games match your search.";
+      cell.textContent =
+        state.games.length === 0
+          ? "No games saved yet. Add a game or import a JSON file to begin."
+          : "No games match your search.";
       row.appendChild(cell);
       fragment.appendChild(row);
     } else {
@@ -588,21 +629,23 @@
   function renderPagination() {
     const total = state.visibleGames.length;
     const totalPages = Math.max(1, Math.ceil(total / state.pageSize));
-    const start = total === 0 ? 0 : (state.currentPage - 1) * state.pageSize + 1;
+    const start =
+      total === 0 ? 0 : (state.currentPage - 1) * state.pageSize + 1;
     const end = Math.min(state.currentPage * state.pageSize, total);
     const hideControls = totalPages <= 1;
 
     elements.paginationBottom.hidden = hideControls;
     elements.prevPage.hidden = state.currentPage <= 1;
     elements.nextPage.hidden = state.currentPage >= totalPages;
-    elements.rangeInfo.textContent = "Showing " + start + "–" + end + " of " + total + " games";
+    elements.rangeInfo.textContent =
+      "Showing " + start + "–" + end + " of " + total + " games";
 
     const pages = new Set([
       1,
       totalPages,
       state.currentPage - 1,
       state.currentPage,
-      state.currentPage + 1
+      state.currentPage + 1,
     ]);
     const sortedPages = Array.from(pages)
       .filter(function (page) {
@@ -613,7 +656,11 @@
       });
 
     const hasRightGap = sortedPages.some(function (page, index) {
-      return index > 0 && page > state.currentPage && page - sortedPages[index - 1] > 1;
+      return (
+        index > 0 &&
+        page > state.currentPage &&
+        page - sortedPages[index - 1] > 1
+      );
     });
 
     function createPageButtons() {
@@ -667,7 +714,7 @@
     return {
       total: games.length,
       average: ratedCount === 0 ? null : ratingSum / ratedCount,
-      unrated: unratedCount
+      unrated: unratedCount,
     };
   }
 
@@ -695,7 +742,8 @@
         elements.yearStatLabel.textContent = "Games of " + state.query;
         elements.yearStatTotal.textContent = yearStats.total.toLocaleString();
         elements.yearStatAverage.textContent = formatAverage(yearStats.average);
-        elements.yearStatUnrated.textContent = yearStats.unrated.toLocaleString();
+        elements.yearStatUnrated.textContent =
+          yearStats.unrated.toLocaleString();
         elements.yearStats.hidden = false;
       } else {
         elements.yearStats.hidden = true;
@@ -713,7 +761,7 @@
     top: 20,
     bottom: 60,
     minRating: 1,
-    maxRating: 10
+    maxRating: 10,
   };
 
   let chartPointsData = [];
@@ -761,7 +809,7 @@
       points: points,
       minYear: minYear,
       maxYear: maxYear,
-      overall: totalRated === 0 ? null : totalWeighted / totalRated
+      overall: totalRated === 0 ? null : totalWeighted / totalRated,
     };
   }
 
@@ -816,7 +864,11 @@
     }
 
     function y(rating) {
-      return top + ((CHART.maxRating - rating) / (CHART.maxRating - CHART.minRating)) * plotHeight;
+      return (
+        top +
+        ((CHART.maxRating - rating) / (CHART.maxRating - CHART.minRating)) *
+          plotHeight
+      );
     }
 
     function add(parent, tag, attrs) {
@@ -833,12 +885,12 @@
         x1: left,
         x2: width - right,
         y1: y(rating),
-        y2: y(rating)
+        y2: y(rating),
       });
       const label = add(elements.chartGrid, "text", {
         x: left - 12,
         y: y(rating) + 4,
-        "text-anchor": "end"
+        "text-anchor": "end",
       });
       label.textContent = String(rating);
     }
@@ -859,7 +911,7 @@
       const text = add(elements.chartLabels, "text", {
         x: x(year),
         y: height - 20,
-        "text-anchor": "middle"
+        "text-anchor": "middle",
       });
       text.textContent = String(year);
     });
@@ -870,7 +922,7 @@
       if (segment.length > 0) {
         add(elements.chartLines, "path", {
           d: segment.join(" "),
-          class: "chart-line-segment"
+          class: "chart-line-segment",
         });
       }
       segment = [];
@@ -899,7 +951,7 @@
         cx: x(item.year),
         cy: y(item.average),
         r: 3,
-        class: "chart-point"
+        class: "chart-point",
       });
     });
 
@@ -914,7 +966,7 @@
       height: height,
       bottom: bottom,
       x: x,
-      y: y
+      y: y,
     };
 
     const hitArea = add(elements.chartHit, "rect", {
@@ -922,7 +974,7 @@
       y: top,
       width: plotWidth,
       height: plotHeight,
-      fill: "transparent"
+      fill: "transparent",
     });
     hitArea.style.cursor = "crosshair";
     hitArea.addEventListener("pointermove", showChartTooltip);
@@ -940,9 +992,12 @@
     const minYear = chartScale.minYear;
     const maxYear = chartScale.maxYear;
     const span = maxYear - minYear;
-    const year = span === 0
-      ? minYear
-      : Math.round(minYear + ((svgX - CHART.left) / chartScale.plotWidth) * span);
+    const year =
+      span === 0
+        ? minYear
+        : Math.round(
+            minYear + ((svgX - CHART.left) / chartScale.plotWidth) * span,
+          );
     const item = chartPointsData.find(function (entry) {
       return entry.year === year;
     });
@@ -963,6 +1018,8 @@
     }
 
     const bounds = elements.ratingChart.getBoundingClientRect();
+    const hostBounds =
+      elements.chartTooltip.parentElement.getBoundingClientRect();
     const pointX = chartScale.x(item.year);
     const pointY = chartScale.y(item.average);
 
@@ -979,13 +1036,16 @@
 
     elements.chartTooltipYear.textContent = String(item.year);
     elements.chartTooltipRating.textContent = formatAverage(item.average);
-    elements.chartTooltipCount.textContent = item.count + " rated " + (item.count === 1 ? "game" : "games");
+    elements.chartTooltipCount.textContent =
+      item.count + " rated " + (item.count === 1 ? "game" : "games");
 
-    const tooltipX = (pointX / CHART.width) * bounds.width;
-    const tooltipY = (pointY / CHART.height) * bounds.height;
+    const tooltipX =
+      bounds.left - hostBounds.left + (pointX / CHART.width) * bounds.width;
+    const tooltipY =
+      bounds.top - hostBounds.top + (pointY / CHART.height) * bounds.height;
     elements.chartTooltip.hidden = false;
     elements.chartTooltip.style.left = tooltipX + "px";
-    elements.chartTooltip.style.top = Math.max(65, tooltipY) + "px";
+    elements.chartTooltip.style.top = tooltipY + "px";
     event.currentTarget.style.cursor = "pointer";
   }
 
@@ -1033,8 +1093,16 @@
   }
 
   function goToPage(page) {
-    const totalPages = Math.max(1, Math.ceil(state.visibleGames.length / state.pageSize));
-    if (!Number.isInteger(page) || page < 1 || page > totalPages || page === state.currentPage) {
+    const totalPages = Math.max(
+      1,
+      Math.ceil(state.visibleGames.length / state.pageSize),
+    );
+    if (
+      !Number.isInteger(page) ||
+      page < 1 ||
+      page > totalPages ||
+      page === state.currentPage
+    ) {
       return;
     }
 
@@ -1055,9 +1123,12 @@
   }
 
   function openGameDialog(id, returnToInfo) {
-    const game = id === null ? null : state.games.find(function (item) {
-      return item.id === id;
-    });
+    const game =
+      id === null
+        ? null
+        : state.games.find(function (item) {
+            return item.id === id;
+          });
 
     if (id !== null && !game) {
       return;
@@ -1083,7 +1154,9 @@
   function setInfoText(element, value, isRating) {
     element.textContent = value;
     element.className = isRating
-      ? (value === "N/A" ? "na-value" : "rating-value")
+      ? value === "N/A"
+        ? "na-value"
+        : "rating-value"
       : "";
   }
 
@@ -1096,7 +1169,11 @@
     infoGameId = id;
     elements.infoName.textContent = game.name;
     elements.infoYear.textContent = String(game.releaseYear);
-    setInfoText(elements.infoRating, game.rating === null ? "N/A" : String(game.rating), true);
+    setInfoText(
+      elements.infoRating,
+      game.rating === null ? "N/A" : String(game.rating),
+      true,
+    );
     elements.infoDate.textContent = formatDateAdded(game.dateAdded);
     elements.infoDialog.showModal();
   }
@@ -1114,7 +1191,7 @@
     }
 
     pendingDeleteId = id;
-    elements.deleteGameName.textContent = "\"" + game.name + "\"";
+    elements.deleteGameName.textContent = '"' + game.name + '"';
     elements.deleteConfirmInput.value = "";
     elements.confirmDelete.disabled = true;
     elements.deleteDialog.showModal();
@@ -1176,7 +1253,9 @@
     const rating = selectedRating;
 
     elements.nameInput.setCustomValidity(name ? "" : "Enter a game name.");
-    elements.yearInput.setCustomValidity(Number.isInteger(year) ? "" : "Enter a whole release year.");
+    elements.yearInput.setCustomValidity(
+      Number.isInteger(year) ? "" : "Enter a whole release year.",
+    );
 
     if (!elements.form.reportValidity()) {
       return;
@@ -1195,16 +1274,16 @@
       game.name = name;
       game.releaseYear = year;
       game.rating = rating;
-      successMessage = "Updated \"" + name + "\".";
+      successMessage = 'Updated "' + name + '".';
     } else {
       state.games.push({
         id: nextId(),
         name: name,
         releaseYear: year,
         rating: rating,
-        dateAdded: getLocalDateTimeString()
+        dateAdded: getLocalDateTimeString(),
       });
-      successMessage = "Added \"" + name + "\".";
+      successMessage = 'Added "' + name + '".';
     }
 
     const saved = saveToStorage();
@@ -1217,7 +1296,10 @@
   }
 
   function handlePageJumpSubmit(event) {
-    if (!(event.target instanceof HTMLFormElement) || !event.target.classList.contains("page-jump-form")) {
+    if (
+      !(event.target instanceof HTMLFormElement) ||
+      !event.target.classList.contains("page-jump-form")
+    ) {
       return;
     }
     event.preventDefault();
@@ -1227,7 +1309,10 @@
       return;
     }
 
-    const totalPages = Math.max(1, Math.ceil(state.visibleGames.length / state.pageSize));
+    const totalPages = Math.max(
+      1,
+      Math.ceil(state.visibleGames.length / state.pageSize),
+    );
     const page = Number(input.value);
     if (!Number.isInteger(page) || page < 1 || page > totalPages) {
       input.focus();
@@ -1258,12 +1343,13 @@
     addPendingChange();
     refresh();
     if (saved) {
-      setMessage("Deleted \"" + game.name + "\".");
+      setMessage('Deleted "' + game.name + '".');
     }
   }
 
   function exportJson() {
-    const fileName = "GameRatings-" + getLocalDateTimeString().replace(":", "-") + ".json";
+    const fileName =
+      "GameRatings-" + getLocalDateTimeString().replace(":", "-") + ".json";
     const json = JSON.stringify(state.games, null, 2);
     const blob = new Blob([json], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -1280,15 +1366,27 @@
     }, 1000);
 
     resetPendingChanges();
-    showToast("Exported " + plural(state.games.length, "game") + " to " + fileName + ".");
+    showToast(
+      "Exported " +
+        plural(state.games.length, "game") +
+        " to " +
+        fileName +
+        ".",
+    );
   }
 
   function confirmImport(imported, sourceLabel) {
     const importedLabel = plural(imported.length, "game");
-    const confirmMessage = state.games.length === 0
-      ? "Import " + importedLabel + " from " + sourceLabel + "?"
-      : "Replace " + plural(state.games.length, "saved game") + " with " + importedLabel + " from " +
-        sourceLabel + "? Your current data will be lost unless you export it first.";
+    const confirmMessage =
+      state.games.length === 0
+        ? "Import " + importedLabel + " from " + sourceLabel + "?"
+        : "Replace " +
+          plural(state.games.length, "saved game") +
+          " with " +
+          importedLabel +
+          " from " +
+          sourceLabel +
+          "? Your current data will be lost unless you export it first.";
 
     return window.confirm(confirmMessage);
   }
@@ -1322,14 +1420,18 @@
         return;
       }
 
-      if (!confirmImport(imported, "\"" + file.name + "\"")) {
+      if (!confirmImport(imported, '"' + file.name + '"')) {
         setMessage("Import cancelled. No data was changed.");
         return;
       }
 
       commitImportedGames(
         imported,
-        "Imported " + plural(imported.length, "game") + " from " + file.name + "."
+        "Imported " +
+          plural(imported.length, "game") +
+          " from " +
+          file.name +
+          ".",
       );
     } finally {
       importInProgress = false;
@@ -1399,7 +1501,10 @@
     });
 
     elements.confirmDelete.addEventListener("click", function () {
-      if (pendingDeleteId === null || elements.deleteConfirmInput.value !== "Delete") {
+      if (
+        pendingDeleteId === null ||
+        elements.deleteConfirmInput.value !== "Delete"
+      ) {
         return;
       }
 
@@ -1410,7 +1515,8 @@
     });
 
     elements.deleteConfirmInput.addEventListener("input", function () {
-      elements.confirmDelete.disabled = elements.deleteConfirmInput.value !== "Delete";
+      elements.confirmDelete.disabled =
+        elements.deleteConfirmInput.value !== "Delete";
     });
 
     elements.deleteDialog.addEventListener("close", function () {
@@ -1448,7 +1554,9 @@
 
     elements.stars.addEventListener("click", function (event) {
       const rating = ratingFromPointer(event);
-      setSelectedRating(rating !== null && rating === selectedRating ? null : rating);
+      setSelectedRating(
+        rating !== null && rating === selectedRating ? null : rating,
+      );
     });
 
     elements.tableBody.addEventListener("click", function (event) {
@@ -1503,7 +1611,9 @@
         return;
       }
 
-      const button = event.target.closest("button[data-action], button[data-page]");
+      const button = event.target.closest(
+        "button[data-action], button[data-page]",
+      );
       if (!button) {
         return;
       }

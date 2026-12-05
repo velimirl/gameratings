@@ -187,6 +187,13 @@ select:focus-visible {
   width: 240px;
 }
 
+.field-inline input[type="search"]:focus,
+.field-inline input[type="search"]:focus-visible {
+  outline: none;
+  box-shadow: none;
+  border-color: var(--accent);
+}
+
 .field-inline select,
 .field select {
   min-width: 180px;
@@ -369,11 +376,6 @@ input[type="search"]::-webkit-search-cancel-button {
   color: var(--accent);
 }
 
-.stat-button[aria-expanded="true"] .stat-number,
-.stat-button[aria-expanded="true"] .stat-label {
-  color: var(--accent);
-}
-
 .rating-chart-panel {
   margin-top: 12px;
   padding: 20px;
@@ -398,7 +400,11 @@ input[type="search"]::-webkit-search-cancel-button {
   margin: 0;
   font-size: 1.1rem;
   font-weight: 400;
-  color: var(--text);
+  color: var(--muted);
+}
+
+.rating-chart-body {
+  position: relative;
 }
 
 .rating-chart-container {
@@ -455,7 +461,7 @@ input[type="search"]::-webkit-search-cancel-button {
 
 .chart-tooltip {
   position: absolute;
-  z-index: 2;
+  z-index: 5;
   min-width: 125px;
   padding: 12px 14px;
   background: var(--surface-alt);
@@ -629,7 +635,7 @@ tbody tr:hover {
 }
 
 .page-ellipsis {
-  min-width: 36px;
+  min-width: 40px;
   min-height: 36px;
   padding: 0 4px;
   color: var(--muted);
@@ -655,7 +661,7 @@ tbody tr:hover {
 }
 
 .page-jump-input {
-  width: 56px;
+  width: 40px;
   min-height: 36px;
   padding: 6px;
   color: var(--text);
@@ -800,6 +806,7 @@ tbody tr:hover {
 }
 
 @media (pointer: coarse) {
+
   .button,
   .button-small {
     min-height: var(--tap-target);
