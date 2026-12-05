@@ -35,6 +35,23 @@
     yearStatUnrated: document.getElementById("year-stat-unrated"),
     yearStatLabel: document.getElementById("year-stat-label"),
     tableBody: document.getElementById("games-body"),
+    totalGamesToggle: document.getElementById("total-games-toggle"),
+    ratingChartPanel: document.getElementById("rating-chart-panel"),
+    closeRatingChart: document.getElementById("close-rating-chart"),
+    chartContainer: document.getElementById("rating-chart-container"),
+    ratingChart: document.getElementById("rating-chart"),
+    chartGrid: document.getElementById("chart-grid"),
+    chartLabels: document.getElementById("chart-labels"),
+    chartLines: document.getElementById("chart-lines"),
+    chartPoints: document.getElementById("chart-points"),
+    chartHoverLine: document.getElementById("chart-hover-line"),
+    chartHoverPoint: document.getElementById("chart-hover-point"),
+    chartTooltip: document.getElementById("chart-tooltip"),
+    chartTooltipYear: document.getElementById("chart-tooltip-year"),
+    chartTooltipRating: document.getElementById("chart-tooltip-rating"),
+    chartTooltipCount: document.getElementById("chart-tooltip-count"),
+    chartEmpty: document.getElementById("chart-empty"),
+    chartHit: document.getElementById("chart-hit"),
     paginationBottom: document.getElementById("pagination-bottom"),
     prevPage: document.getElementById("prev-page"),
     nextPage: document.getElementById("next-page"),
@@ -688,6 +705,324 @@
     }
   }
 
+  const CHART = {
+    width: 900,
+    height: 340,
+    left: 55,
+    right: 15,
+    top: 20,
+    bottom: 60,
+    minRating: 1,
+    maxRating: 10
+  };
+
+  let chartPointsData = [];
+  let chartScale = null;
+
+  function getYearlyRatings(games) {
+    const byYear = new Map();
+    games.forEach(function (game) {
+      if (game.rating === null) {
+        return;
+      }
+      const entry = byYear.get(game.releaseYear) || { sum: 0, count: 0 };
+      entry.sum += game.rating;
+      entry.count += 1;
+      byYear.set(game.releaseYear, entry);
+    });
+
+    const years = Array.from(byYear.keys()).sort(function (a, b) {
+      return a - b;
+    });
+
+    if (years.length === 0) {
+      return { points: [], minYear: 0, maxYear: 0, overall: null };
+    }
+
+    const minYear = years[0];
+    const maxYear = years[years.length - 1];
+    const points = [];
+    let totalWeighted = 0;
+    let totalRated = 0;
+
+    for (let year = minYear; year <= maxYear; year += 1) {
+      const entry = byYear.get(year);
+      if (entry) {
+        const average = entry.sum / entry.count;
+        points.push({ year: year, average: average, count: entry.count });
+        totalWeighted += average * entry.count;
+        totalRated += entry.count;
+      } else {
+        points.push({ year: year, average: null, count: 0 });
+      }
+    }
+
+    return {
+      points: points,
+      minYear: minYear,
+      maxYear: maxYear,
+      overall: totalRated === 0 ? null : totalWeighted / totalRated
+    };
+  }
+
+  function hideChartTooltip() {
+    elements.chartTooltip.hidden = true;
+    elements.chartHoverLine.setAttribute("visibility", "hidden");
+    elements.chartHoverPoint.setAttribute("visibility", "hidden");
+  }
+
+  function clearChart() {
+    elements.chartGrid.replaceChildren();
+    elements.chartLabels.replaceChildren();
+    elements.chartLines.replaceChildren();
+    elements.chartPoints.replaceChildren();
+    elements.chartHit.replaceChildren();
+    hideChartTooltip();
+  }
+
+  function renderRatingChart() {
+    clearChart();
+    const data = getYearlyRatings(state.games);
+    chartPointsData = data.points;
+    chartScale = null;
+
+    if (data.overall === null) {
+      elements.chartContainer.hidden = true;
+      elements.chartEmpty.hidden = false;
+      return;
+    }
+
+    elements.chartContainer.hidden = false;
+    elements.chartEmpty.hidden = true;
+
+    const NS = "http://www.w3.org/2000/svg";
+    const width = CHART.width;
+    const height = CHART.height;
+    const left = CHART.left;
+    const right = CHART.right;
+    const top = CHART.top;
+    const bottom = CHART.bottom;
+    const plotWidth = width - left - right;
+    const plotHeight = height - top - bottom;
+    const minYear = data.minYear;
+    const maxYear = data.maxYear;
+    const span = maxYear - minYear;
+
+    function x(year) {
+      if (span === 0) {
+        return left + plotWidth / 2;
+      }
+      return left + ((year - minYear) / span) * plotWidth;
+    }
+
+    function y(rating) {
+      return top + ((CHART.maxRating - rating) / (CHART.maxRating - CHART.minRating)) * plotHeight;
+    }
+
+    function add(parent, tag, attrs) {
+      const el = document.createElementNS(NS, tag);
+      Object.keys(attrs).forEach(function (key) {
+        el.setAttribute(key, attrs[key]);
+      });
+      parent.appendChild(el);
+      return el;
+    }
+
+    for (let rating = 1; rating <= 10; rating += 1) {
+      add(elements.chartGrid, "line", {
+        x1: left,
+        x2: width - right,
+        y1: y(rating),
+        y2: y(rating)
+      });
+      const label = add(elements.chartGrid, "text", {
+        x: left - 12,
+        y: y(rating) + 4,
+        "text-anchor": "end"
+      });
+      label.textContent = String(rating);
+    }
+
+    const step = span >= 5 ? 5 : 1;
+    const labelYears = [];
+    for (let year = minYear; year <= maxYear; year += step) {
+      labelYears.push(year);
+    }
+
+    if (labelYears.length === 0) {
+      labelYears.push(minYear);
+    }
+
+    const uniqueLabels = labelYears;
+
+    uniqueLabels.forEach(function (year) {
+      const text = add(elements.chartLabels, "text", {
+        x: x(year),
+        y: height - 20,
+        "text-anchor": "middle"
+      });
+      text.textContent = String(year);
+    });
+
+    let segment = [];
+    let prevYear = null;
+    function finishSegment() {
+      if (segment.length > 0) {
+        add(elements.chartLines, "path", {
+          d: segment.join(" "),
+          class: "chart-line-segment"
+        });
+      }
+      segment = [];
+    }
+
+    data.points.forEach(function (item) {
+      if (item.average === null) {
+        return;
+      }
+      const cx = x(item.year);
+      const cy = y(item.average);
+      if (prevYear === null) {
+        segment.push("M " + cx + " " + cy);
+      } else {
+        segment.push("L " + cx + " " + cy);
+      }
+      prevYear = item.year;
+    });
+    finishSegment();
+
+    data.points.forEach(function (item) {
+      if (item.average === null) {
+        return;
+      }
+      add(elements.chartPoints, "circle", {
+        cx: x(item.year),
+        cy: y(item.average),
+        r: 3,
+        class: "chart-point"
+      });
+    });
+
+    chartScale = {
+      minYear: minYear,
+      maxYear: maxYear,
+      plotWidth: plotWidth,
+      plotHeight: plotHeight,
+      left: left,
+      top: top,
+      width: width,
+      height: height,
+      bottom: bottom,
+      x: x,
+      y: y
+    };
+
+    const hitArea = add(elements.chartHit, "rect", {
+      x: left,
+      y: top,
+      width: plotWidth,
+      height: plotHeight,
+      fill: "transparent"
+    });
+    hitArea.style.cursor = "crosshair";
+    hitArea.addEventListener("pointermove", showChartTooltip);
+    hitArea.addEventListener("pointerleave", hideChartTooltip);
+    hitArea.addEventListener("click", handleChartClick);
+  }
+
+  function getChartPointAtEvent(event) {
+    if (!chartScale || chartPointsData.length === 0) {
+      return null;
+    }
+
+    const bounds = elements.ratingChart.getBoundingClientRect();
+    const svgX = (event.clientX - bounds.left) * (CHART.width / bounds.width);
+    const minYear = chartScale.minYear;
+    const maxYear = chartScale.maxYear;
+    const span = maxYear - minYear;
+    const year = span === 0
+      ? minYear
+      : Math.round(minYear + ((svgX - CHART.left) / chartScale.plotWidth) * span);
+    const item = chartPointsData.find(function (entry) {
+      return entry.year === year;
+    });
+
+    if (!item || item.average === null) {
+      return null;
+    }
+
+    return item;
+  }
+
+  function showChartTooltip(event) {
+    const item = getChartPointAtEvent(event);
+    if (!item) {
+      hideChartTooltip();
+      event.currentTarget.style.cursor = "crosshair";
+      return;
+    }
+
+    const bounds = elements.ratingChart.getBoundingClientRect();
+    const pointX = chartScale.x(item.year);
+    const pointY = chartScale.y(item.average);
+
+    elements.chartHoverLine.setAttribute("x1", pointX);
+    elements.chartHoverLine.setAttribute("x2", pointX);
+    elements.chartHoverLine.setAttribute("y1", CHART.top);
+    elements.chartHoverLine.setAttribute("y2", CHART.height - CHART.bottom);
+    elements.chartHoverLine.setAttribute("visibility", "visible");
+
+    elements.chartHoverPoint.setAttribute("cx", pointX);
+    elements.chartHoverPoint.setAttribute("cy", pointY);
+    elements.chartHoverPoint.setAttribute("r", 6);
+    elements.chartHoverPoint.setAttribute("visibility", "visible");
+
+    elements.chartTooltipYear.textContent = String(item.year);
+    elements.chartTooltipRating.textContent = formatAverage(item.average);
+    elements.chartTooltipCount.textContent = item.count + " rated " + (item.count === 1 ? "game" : "games");
+
+    const tooltipX = (pointX / CHART.width) * bounds.width;
+    const tooltipY = (pointY / CHART.height) * bounds.height;
+    elements.chartTooltip.hidden = false;
+    elements.chartTooltip.style.left = tooltipX + "px";
+    elements.chartTooltip.style.top = Math.max(65, tooltipY) + "px";
+    event.currentTarget.style.cursor = "pointer";
+  }
+
+  function handleChartClick(event) {
+    const item = getChartPointAtEvent(event);
+    if (!item) {
+      return;
+    }
+
+    elements.search.value = String(item.year);
+    state.query = String(item.year).trim().toLocaleLowerCase();
+    resetToFirstPageAndRender();
+  }
+
+  function openRatingChart() {
+    elements.ratingChartPanel.hidden = false;
+    elements.totalGamesToggle.setAttribute("aria-expanded", "true");
+    renderRatingChart();
+  }
+
+  function closeRatingChart() {
+    elements.ratingChartPanel.hidden = true;
+    elements.totalGamesToggle.setAttribute("aria-expanded", "false");
+    hideChartTooltip();
+    elements.search.value = "";
+    state.query = "";
+    resetToFirstPageAndRender();
+  }
+
+  function toggleRatingChart() {
+    if (elements.ratingChartPanel.hidden) {
+      openRatingChart();
+    } else {
+      closeRatingChart();
+    }
+  }
+
   function draw() {
     renderTable();
     renderPagination();
@@ -1020,6 +1355,9 @@
     elements.addButton.addEventListener("click", function () {
       openGameDialog(null);
     });
+
+    elements.totalGamesToggle.addEventListener("click", toggleRatingChart);
+    elements.closeRatingChart.addEventListener("click", closeRatingChart);
 
     elements.cancelButton.addEventListener("click", function () {
       elements.dialog.close();

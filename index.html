@@ -59,10 +59,10 @@
       <div class="stats-cards">
         <section class="stats" aria-label="Rating statistics">
           <div class="stats-grid">
-            <div class="stat">
+            <button type="button" id="total-games-toggle" class="stat stat-button" aria-expanded="false" aria-controls="rating-chart-panel">
               <span id="stat-total" class="stat-number">0</span>
               <span class="stat-label">Total games</span>
-            </div>
+            </button>
             <div class="stat">
               <span id="stat-average" class="stat-number stat-rating">N/A</span>
               <span class="stat-label">Average rating</span>
@@ -98,6 +98,39 @@
         </div>
       </div>
     </div>
+
+    <section id="rating-chart-panel" class="rating-chart-panel" hidden aria-label="Average user rating by release year">
+      <div class="rating-chart-header">
+        <div>
+          <h2 class="rating-chart-title">Average User Rating by Release Year</h2>
+        </div>
+        <button type="button" id="close-rating-chart" class="icon-close" aria-label="Close chart">&times;</button>
+      </div>
+
+      <div class="rating-chart-body">
+        <div id="rating-chart-container" class="rating-chart-container">
+          <svg id="rating-chart" viewBox="0 0 900 340" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Average user rating by release year">
+            <g id="chart-grid"></g>
+            <g id="chart-labels"></g>
+            <g id="chart-lines"></g>
+            <g id="chart-points"></g>
+            <line id="chart-hover-line" class="chart-hover-line" visibility="hidden" />
+            <circle id="chart-hover-point" class="chart-hover-point" visibility="hidden" />
+            <g id="chart-hit"></g>
+          </svg>
+          <div id="chart-tooltip" class="chart-tooltip" hidden>
+            <strong id="chart-tooltip-year"></strong>
+            <div>
+              <span id="chart-tooltip-rating"></span>
+              <span class="chart-tooltip-scale">/ 10</span>
+            </div>
+            <small id="chart-tooltip-count"></small>
+          </div>
+        </div>
+        <p id="chart-empty" class="chart-empty" hidden>No rated games yet.</p>
+      </div>
+
+    </section>
 
     <section class="table-wrap" aria-label="Saved games">
       <table role="table">
